@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Obtiene, valida y almacena en caché cotizaciones de monedas frente al EUR.
+ */
 class CurrencyService
 {
 
@@ -17,9 +20,9 @@ class CurrencyService
         . Currency::JPY->value;
 
     /**
-     * Obtiene los tipos de cambio de la API y los guarda en caché.
+     * Actualiza desde Frankfurter las cotizaciones EUR/USD, EUR/GBP y EUR/JPY.
      *
-     * @return bool True si se actualizan todos los tipos de cambio esperados; false en caso contrario.
+     * @return bool True si se guardan las tres cotizaciones esperadas.
      */
     public function getCurrencyApi(): bool
     {
@@ -80,6 +83,11 @@ class CurrencyService
         return $saved;
     }
 
+    /**
+     * Recupera de caché la última cotización disponible para la moneda indicada.
+     *
+     * @return array{date: string, rate: int|float|string}|null
+     */
     public function getLastCurrencyCache(Currency $currency): ?array
     {
         return Cache::get($currency->value);

@@ -8,6 +8,9 @@ use App\Models\User;
 use App\Models\Cart;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Coordina la preparación del carrito y el inicio del checkout con Stripe.
+ */
 class CheckoutService
 {
     public function __construct(
@@ -16,9 +19,12 @@ class CheckoutService
     ) {}
 
     /**
-     * Procesa el checkout para un usuario dado.
-     * @param \App\Models\User $user
-     * @param array $addressData
+     * Prepara el carrito pendiente del usuario e inicia una sesión de pago.
+     *
+     * @param array{street: string, city: string, province: string, postalCode: string} $addressData
+     * @return \Laravel\Cashier\Checkout Sesión de checkout de Stripe.
+     *
+     * @throws CartNotFoundException Si el usuario no tiene un carrito pendiente.
      */
     public function process(User $user, array $addressData, bool $saveStreet = false)
     {
@@ -66,11 +72,17 @@ class CheckoutService
     }
 
 
+    /**
+     * Devuelve el carrito al estado pendiente cuando se cancela o caduca el pago.
+     */
     public function cancelled(Cart $cart)
     {
         $cart->update(['status' => CartStatus::PENDING]);
     }
 
+    /**
+     * Persiste en el carrito la dirección formateada para el pedido.
+     */
     public function saveAddressCart(Cart $cart, string $address)
     {
         $cart->update(['address' => $address]);

@@ -1,142 +1,191 @@
+<div align="center">
+
 # Tienda AmR
 
-**Prototipo de tienda online — Laravel + Livewire**
+### Una tienda online full-stack construida con Laravel y Livewire
 
-Tienda AmR es un prototipo de e-commerce desarrollado con Laravel 11 y Livewire 3, pensado como base para una tienda online con carrito, proceso de pago (integrado con Laravel Cashier / Stripe), generación de facturas en PDF y panel administrativo.
+Prototipo de e-commerce que reúne catálogo, carrito, pagos con Stripe, control de stock y gestión de pedidos en una aplicación Laravel.
 
-**Estado:** Proyecto en desarrollo / prototipo.
+<p>
+  <img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.2 o superior">
+  <img src="https://img.shields.io/badge/Laravel-11-FF2D20?logo=laravel&logoColor=white" alt="Laravel 11">
+  <img src="https://img.shields.io/badge/Livewire-3-FB70A9?logo=livewire&logoColor=white" alt="Livewire 3">
+  <img src="https://img.shields.io/badge/Stripe-Cashier-635BFF?logo=stripe&logoColor=white" alt="Stripe mediante Cashier">
+  <img src="https://img.shields.io/badge/Estado-Prototipo%20en%20desarrollo-orange" alt="Prototipo en desarrollo">
+</p>
 
-**Resumen rápido:**
-- **Usuarios:** registro, autenticación y gestión de perfil.
-- **Carrito & Checkout:** añadir/editar/eliminar ítems, cálculo de totales, checkout con Cashier.
-- **Facturación:** generación de facturas en PDF (Dompdf) y envío por correo.
-- **Administración:** CRUD de categorías y productos, gestión de usuarios y dashboard con métricas.
+[Características](#-funcionalidades) · [Arquitectura](#-recorrido-de-una-compra) · [Instalación](#-puesta-en-marcha) · [Pruebas](#-calidad-y-pruebas)
 
-## Características (detallado)
+</div>
 
-### Para usuarios
-- Registro e inicio de sesión (Breeze/laravel auth).
-- Navegación por categorías y fichas de producto.
-- Añadir, actualizar y eliminar productos del carrito.
-- Proceso de checkout que crea pedidos y procesa cobros (integración con Laravel Cashier / Stripe configurado vía .env).
-- Recepción de correo de confirmación de pedido (`OrderConfirmedMail`).
-- Descarga de la factura en PDF una vez completada la compra.
+> **Proyecto de portfolio.** Una aplicación en evolución para explorar patrones de Laravel, interfaces reactivas con Livewire e integración de servicios externos en un flujo de compra.
 
-### Carrito y pedidos
-- Modelo y persistencia del carrito y líneas (`app/Models/Cart.php`, `CartItem.php`).
-- Servicios de negocio: `CartService`, `CheckoutService`, `OrderService` (ubicados en `app/Services`).
-- Repositorios para abstracción de acceso a datos (`app/Repositories`).
+## ✨ Funcionalidades
 
-### Administración
-- CRUD de categorías y productos (panel admin protegido por roles y policies).
-- Asignación de roles `admin` / `user` y políticas de acceso (`app/Policies`).
-- Dashboard con gráficas de productos más vendidos (Chart.js).
+| Experiencia de cliente | Operaciones de tienda |
+| --- | --- |
+| Catálogo con búsqueda por categorías y fichas de producto | Gestión de productos, categorías y clientes |
+| Carrito persistente y checkout autenticado | Panel de administración protegido por rol |
+| Pagos con Stripe Checkout a través de Laravel Cashier | Reserva y actualización de stock al confirmar pedidos |
+| Pedidos, confirmación por correo y factura PDF | Webhooks de Stripe para confirmar o cancelar el checkout |
+| Favoritos y selección de idioma (español / inglés) | Conversión de precios a EUR, USD, GBP y JPY |
 
-### Integraciones y utilidades
-- Pagos: `laravel/cashier` (Stripe) — requiere configurar `STRIPE_KEY`, `STRIPE_SECRET`, etc. en `.env`.
-- PDFs: `barryvdh/laravel-dompdf` para generar facturas limpias a partir de vistas Blade.
-- Notificaciones por email y plantillas en `app/Mail`.
+### Tecnologías
 
-## Estructura del proyecto (resumen relevante)
-- `app/Livewire/` — componentes Livewire para UI dinámica (carrito, producto, categorías, checkout).
-- `app/Models/` — modelos Eloquent: `Product`, `Category`, `Cart`, `CartItem`, `Order`, `User`.
-- `app/Services/` — lógica de negocio (servicios reutilizables como `CheckoutService`).
-- `app/Repositories/` — abstracción de acceso a datos.
-- `app/Providers/` — service providers registrados (p. ej. `CartServiceProvider`, `InvoiceServiceProvider`).
-- `app/Facades/` — fachadas para acceso simplificado a servicios (p. ej. `Cart`, `InvoiceFacade`).
-- `resources/views/` — vistas Blade y plantillas para PDF.
-- `database/factories/`, `migrations/`, `seeders/` — helpers para pruebas y semillas.
-- `tests/` — pruebas unitarias y funcionales.
+- **Backend:** PHP 8.2+, Laravel 11, Eloquent y Laravel Cashier.
+- **Interfaz:** Livewire 3, Volt, Blade, Tailwind CSS y Vite.
+- **Servicios externos:** Stripe Checkout y tipos de cambio de [Frankfurter](https://www.frankfurter.dev/).
+- **Pedidos:** Dompdf para facturas PDF y trabajos en cola para factura y correo de confirmación.
+- **Persistencia:** base de datos configurada mediante Laravel (por ejemplo, MySQL).
+- **Calidad:** PHPUnit y Laravel Pint.
 
-## Tecnologías y dependencias clave
-- PHP 8.2+
-- Laravel 11.x
-- Livewire 3.x + Livewire Volt
-- Laravel Cashier (Stripe)
-- barryvdh/laravel-dompdf
-- MySQL
-- Chart.js
+## 🧭 Recorrido de una compra
 
-Dependencias principales (ver `composer.json`): `laravel/framework`, `livewire/livewire`, `livewire/volt`, `laravel/cashier`, `barryvdh/laravel-dompdf`.
+```mermaid
+flowchart LR
+    A[Catálogo] --> B[Carrito]
+    B --> C[Checkout]
+    C --> D[CheckoutService]
+    D --> E[Stripe Checkout<br/>importe en EUR]
+    E -->|Pago confirmado| F[Webhook de Stripe]
+    F --> G[Pedido confirmado<br/>y stock actualizado]
+    G --> H[Factura PDF<br/>y correo en cola]
+    E -->|Pago cancelado o caducado| I[Carrito disponible de nuevo]
 
-## Requisitos
-- PHP 8.2+
-- Composer
-- Node.js + npm
-- MySQL (o equivalente) y credenciales en `.env`
-
-## Instalación rápida (local)
-1. Clona el repositorio y entra al proyecto.
-2. Instala dependencias PHP:
-
-```bash
-composer install
+    classDef store fill:#fff1e8,stroke:#e87532,color:#38251b,stroke-width:2px
+    classDef payment fill:#eeeaff,stroke:#635bff,color:#201b52,stroke-width:2px
+    classDef async fill:#e7f7ee,stroke:#359765,color:#173c29,stroke-width:2px
+    class A,B,C,D,I store
+    class E,F payment
+    class G,H async
 ```
 
-3. Copia el `.env` y genera una key:
+El checkout prepara el carrito pendiente, guarda la dirección y crea una sesión de Stripe. La confirmación definitiva del pedido la procesa el webhook; los flujos de pago cancelados o caducados devuelven el carrito al estado pendiente. Los precios pueden mostrarse en otras monedas, pero el cobro de Stripe se realiza en **EUR**.
 
-```bash
-cp .env.example .env
-php artisan key:generate
+### Arquitectura, de un vistazo
+
+```mermaid
+flowchart TB
+    subgraph UI["Interfaz"]
+        Livewire["Componentes Livewire"]
+        Blade["Vistas Blade"]
+    end
+    subgraph Domain["Aplicación"]
+        Services["Servicios de dominio"]
+        Models["Modelos Eloquent"]
+        Jobs["Jobs: factura y correo"]
+    end
+    subgraph External["Integraciones"]
+        Stripe["Stripe / Cashier"]
+        Rates["Frankfurter"]
+        PDF["Dompdf"]
+    end
+    DB[(Base de datos)]
+
+    Livewire --> Services
+    Livewire --> Blade
+    Services --> Models
+    Models --> DB
+    Services --> Stripe
+    Stripe -->|Webhook| Services
+    Services --> Jobs
+    Jobs --> PDF
+    Services --> Rates
 ```
 
-4. Configura la base de datos en `.env` y ejecuta migraciones y seeders:
+## 💱 Monedas y tipos de cambio
+
+`CurrencyService` consulta Frankfurter para obtener cotizaciones con base EUR para USD, GBP y JPY. La aplicación valida cada cotización y la conserva en caché durante siete días; Laravel ejecuta `app:get-currencies` diariamente. La conversión de precios se usa para la presentación y no modifica la moneda de cobro.
+
+Si la API no está disponible o no hay una cotización válida en caché, la conversión no debe tratarse como si hubiera tenido éxito. Para actualizar las tasas manualmente:
 
 ```bash
-php artisan migrate --seed
+php artisan app:get-currencies
 ```
 
-5. Instala dependencias Node y construye assets:
+## 🚀 Puesta en marcha
 
-```bash
-npm install
-npm run dev
-```
+### Requisitos
 
-6. Ejecuta el servidor local:
+- PHP **8.2 o superior** y Composer.
+- Node.js y npm.
+- Una base de datos compatible con la configuración de Laravel (por ejemplo, MySQL).
+- Credenciales de Stripe para probar el flujo de pago.
 
-```bash
-php artisan serve
-```
+### Instalación local
 
-## Configuración de pagos (Cashier / Stripe)
-- Añade tus credenciales en `.env`: `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`.
-- Revisa `config/cashier.php` y la documentación de Laravel Cashier para la integración completa.
+1. Clona el repositorio y accede al directorio del proyecto.
+2. Instala las dependencias de PHP y JavaScript:
 
-## Generación de PDFs
-- Las facturas se generan desde vistas Blade y se procesan con Dompdf. Revisa `app/Services/InvoiceService.php` y `app/Providers/InvoiceServiceProvider.php`.
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Pruebas
+3. Crea y configura el archivo `.env` con los datos de la aplicación y la base de datos. Este repositorio no incluye un `.env.example`. Después, genera la clave de Laravel:
 
-- Ejecutar pruebas:
+   ```bash
+   php artisan key:generate
+   ```
+
+4. Configura las credenciales de Stripe en `.env` (`STRIPE_KEY`, `STRIPE_SECRET` y, para webhooks, `STRIPE_WEBHOOK_SECRET`). Usa las claves de prueba de Stripe en desarrollo.
+5. Ejecuta las migraciones y, si corresponde, los seeders:
+
+   ```bash
+   php artisan migrate --seed
+   ```
+
+6. Compila los recursos frontend:
+
+   ```bash
+   npm run build
+   ```
+
+7. Inicia la aplicación:
+
+   ```bash
+   php artisan serve
+   ```
+
+Para desarrollar con Vite en modo observación, usa `npm run dev` en otra terminal. El comando `composer run dev` también inicia el servidor, el worker de cola y Vite.
+
+> **Stripe local:** configura el endpoint de webhooks de Stripe para que apunte a la aplicación local. La confirmación del pedido y los procesos posteriores dependen de recibir los eventos de Stripe.
+
+## 🧪 Calidad y pruebas
+
+Ejecuta la suite de pruebas automatizadas:
 
 ```bash
 php artisan test
 ```
 
-## Análisis con SonarQube Cloud
+Aplica el formateador del proyecto:
 
-El análisis estático se ejecuta en GitHub Actions usando `sonar-project.properties`.
-Configura un secreto de Actions llamado `SONAR_TOKEN` con un token de SonarQube
-Cloud; no guardes el token en el repositorio. El análisis requiere que el proyecto
-`alexmruiz_Shop_Online` exista en la organización `alexmruiz` y que el método de
-análisis del proyecto esté configurado como GitHub Actions (no Automatic Analysis).
-El análisis se omite en pull requests procedentes de forks porque GitHub no entrega
-secretos a esos workflows.
+```bash
+./vendor/bin/pint
+```
 
-La vinculación compartida para SonarQube for VS Code está en
-`.sonarlint/connectedMode.json`. Cada desarrollador debe crear su propia conexión
-y autenticarse desde la extensión; el archivo compartido no contiene credenciales.
+## 🗂️ Mapa del código
 
-## Contribuir
-- Sigue el estándar PSR-12 y ejecuta `composer install` + `npm install` antes de contribuir.
-- Usar `laravel/pint` para formateo: `./vendor/bin/pint`.
+| Ruta | Responsabilidad |
+| --- | --- |
+| `app/Livewire/` | Componentes interactivos de catálogo, carrito, checkout y administración |
+| `app/Services/` | Flujos de negocio, pagos, pedidos y monedas |
+| `app/Models/` | Entidades y relaciones Eloquent |
+| `app/Repositories/` | Acceso a datos encapsulado |
+| `app/Jobs/` | Generación de facturas y envío de confirmaciones |
+| `app/Listeners/` | Procesamiento de eventos recibidos desde Stripe |
+| `resources/views/` | Vistas Blade, correos y plantilla de factura |
+| `routes/web.php` | Rutas de la tienda y del panel protegido por roles |
+| `routes/console.php` | Tareas programadas para reservas y tipos de cambio |
+| `tests/` | Pruebas de funcionalidades, servicios e integraciones |
 
-## Archivos y puntos de entrada útiles
-- Rutas web: `routes/web.php` y `routes/auth.php`.
-- Controladores: `app/Http/Controllers/`.
-- Componentes Livewire: `app/Livewire/`.
-- Servicio del carrito: `app/Services/CartService.php`.
+## 🔍 Análisis estático con SonarQube Cloud
 
-## Licencia
-Proyecto con licencia MIT (ver `composer.json`).
+El análisis se ejecuta en GitHub Actions mediante `sonar-project.properties`. Para habilitarlo, configura `SONAR_TOKEN` como secreto del repositorio y asegúrate de que el proyecto `alexmruiz_Shop_Online` exista en la organización `alexmruiz` con el análisis delegado a GitHub Actions.
+
+Los pull requests de forks no ejecutan este análisis porque GitHub no expone secretos a esos workflows. La configuración compartida de SonarQube for VS Code está en `.sonarlint/connectedMode.json`; cada persona debe autenticarse desde su propia extensión.
+
+## 📄 Licencia
+
+Este proyecto declara la licencia **MIT** en `composer.json`.
