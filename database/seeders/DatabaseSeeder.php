@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CartStatus;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\User;
-use App\Enums\CartStatus;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -17,12 +17,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory(1)->create([
-            'name' => 'Test User',
-            'email' => 'test@test.com',
-            'password' => Hash::make('admin852'),
-            'role' => 'admin',
-        ]);
+        $this->call(AdminSeeder::class);
 
         User::factory(1)->create([
             'name' => 'Test User',
