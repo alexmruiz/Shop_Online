@@ -2,6 +2,8 @@
 
 return [
 
+    'internal_schedule_token' => env('INTERNAL_SCHEDULE_TOKEN'),
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
@@ -35,4 +37,5 @@ return [
         ],
     ],
 
+    'cron' => ['token' => env('CRON_TOKEN')],
 ];
