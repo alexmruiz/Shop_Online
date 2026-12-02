@@ -2,36 +2,46 @@
 
 namespace App\Livewire\Product;
 
-use App\Models\Product;
-use Livewire\Component;
-use Livewire\Attributes\Title;
-use Livewire\Attributes\Computed;
-use Livewire\WithPagination;
 use App\Models\Category;
+use App\Models\Product;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
+use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 #[Title('Productos')]
 class ProductComponent extends Component
 {
-    use WithPagination, WithFileUploads;
+    use WithFileUploads, WithPagination;
 
     protected $paginationTheme = 'bootstrap'; // Configura el tema de paginación a Bootstrap
 
     // Propiedades de la clase
     public int $totalRegistros = 0;
+
     public string $search = '';
+
     public int $cant = 10;
+
     public int $page = 1;
 
     // Propiedades del modelo
     public string $name;
+
     public int $productId = 0;
+
     public int $category_id = 0;
+
     public string $description;
+
     public float $price;
+
     public int $stock;
+
     public int $isActive = 1;
+
     public $image;
 
     // Renderiza la vista del componente
@@ -39,12 +49,12 @@ class ProductComponent extends Component
     {
         $this->totalRegistros = Product::count(); // Cuenta el total de registros de productos
 
-        $products = Product::where('name', 'like', '%' . $this->search . '%')
+        $products = Product::where('name', 'like', '%'.$this->search.'%')
             ->orderBy('id', 'desc')
             ->paginate($this->cant); // Paginación de productos según la búsqueda
 
         return view('livewire.product.product-component', [
-            'products' => $products
+            'products' => $products,
         ]);
     }
 
@@ -76,11 +86,11 @@ class ProductComponent extends Component
 
         $this->validate($rules);
 
-        $product = new Product();
+        $product = new Product;
 
         if ($this->image) {
-            $customName = uniqid() . '.' . $this->image->extension();
-            $path = $this->image->storeAs("images/products/$customName");
+            $customName = uniqid().'.'.$this->image->extension();
+            $path = $this->image->storeAs('images/products', $customName);
             $product->image = $path;
         }
 
@@ -122,14 +132,14 @@ class ProductComponent extends Component
             'price' => 'required|numeric',
             'category_id' => 'required|numeric',
             'image' => 'image|max:1024|nullable',
-            'stock' => 'required|integer'
+            'stock' => 'required|integer',
         ];
 
         $this->validate($rules);
 
         if ($this->image) {
-            $customName = uniqid() . '.' . $this->image->extension();
-            $path = $this->image->storeAs("images/products/$customName", 'public');
+            $customName = uniqid().'.'.$this->image->extension();
+            $path = $this->image->storeAs('images/products', $customName);
             $product->image = $path;
         }
 
@@ -164,5 +174,4 @@ class ProductComponent extends Component
 
         $this->dispatch('msg', 'El producto ha sido eliminado correctamente');
     }
-
 }
