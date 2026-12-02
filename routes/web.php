@@ -4,9 +4,6 @@ use App\Livewire\Cart\CartComponent;
 use App\Livewire\Cart\CartConfirmed;
 use App\Livewire\Cart\CheckoutForm;
 use App\Livewire\Category\CategoryComponent;
-use App\Livewire\Product\ProductComponent;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 use App\Livewire\Category\CategoryShow;
 use App\Livewire\Client\ClientComponent;
 use App\Livewire\Client\ClientShow;
@@ -14,9 +11,33 @@ use App\Livewire\Home\DashboardComponent;
 use App\Livewire\Orders\MyOrders;
 use App\Livewire\Product\FavoriteProducts;
 use App\Livewire\Product\ProductCatalog;
+use App\Livewire\Product\ProductComponent;
 use App\Livewire\Product\ProductShow;
 use App\Services\CheckoutService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/internal/schedule', function (Request $request) {
+    $providedToken = $request->bearerToken();
+    $expectedToken = config('services.internal_schedule_token');
+
+    if (
+        ! is_string($providedToken)
+        || ! is_string($expectedToken)
+        || $providedToken === ''
+        || $expectedToken === ''
+        || ! hash_equals($expectedToken, $providedToken)
+    ) {
+        abort(Response::HTTP_FORBIDDEN);
+    }
+
+    Artisan::call('schedule:run');
+
+    return response()->noContent();
+})->middleware('throttle:5,1');
 
 Route::middleware(['locale'])->group(function () {
 
@@ -24,8 +45,7 @@ Route::middleware(['locale'])->group(function () {
         ->middleware(['auth'])
         ->name('profile');
 
-    require __DIR__ . '/auth.php';
-
+    require __DIR__.'/auth.php';
 
     //Inicio
     Route::get('/', ProductCatalog::class)->name('start')->middleware('guest');
@@ -33,6 +53,7 @@ Route::middleware(['locale'])->group(function () {
     //Logout
     Route::post('/logout', function () {
         Auth::logout();
+
         return redirect('/');
     })->name('logout');
 
@@ -42,9 +63,9 @@ Route::middleware(['locale'])->group(function () {
             abort(400);
         }
         session(['locale' => $locale]);
+
         return redirect()->back();
     })->name('setLang');
-
 
     // Usuario rol: 'admin'
     Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -94,9 +115,10 @@ Route::middleware(['locale'])->group(function () {
         Route::get('/checkout-cancel', function (Request $request, CheckoutService $checkoutService) {
             $cartId = $request->get('cart_id');
             $cart = Auth::user()->carts()->find($cartId);
-            if (!empty($cart)) {
+            if (! empty($cart)) {
                 $checkoutService->cancelled($cart);
             }
+
             return redirect()->route('home');
         })->name('checkout-cancel');
     });
