@@ -140,5 +140,6 @@ Route::middleware(['locale'])->group(function () {
 
             return redirect()->route('home');
         })->name('checkout-cancel');
+
     });
 });
