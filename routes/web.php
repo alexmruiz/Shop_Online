@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/internal/schedule', function (Request $request) {
+Route::post('/internal/schedule/shop', function (Request $request) {
     $providedToken = $request->bearerToken();
     $expectedToken = config('services.internal_schedule_token');
 
@@ -34,7 +34,26 @@ Route::post('/internal/schedule', function (Request $request) {
         abort(Response::HTTP_FORBIDDEN);
     }
 
-    Artisan::call('schedule:run');
+    Artisan::call('app:release-expired-cart-reservations');
+
+    return response()->noContent();
+})->middleware('throttle:5,1');
+
+Route::post('/internal/schedule/currencies', function (Request $request) {
+    $providedToken = $request->bearerToken();
+    $expectedToken = config('services.internal_schedule_token');
+
+    if (
+        ! is_string($providedToken)
+        || ! is_string($expectedToken)
+        || $providedToken === ''
+        || $expectedToken === ''
+        || ! hash_equals($expectedToken, $providedToken)
+    ) {
+        abort(Response::HTTP_FORBIDDEN);
+    }
+
+    Artisan::call('app:get-currencies');
 
     return response()->noContent();
 })->middleware('throttle:5,1');
