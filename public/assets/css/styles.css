@@ -174,6 +174,100 @@ body {
     color: #1d4ed8;
 }
 
+.public-footer {
+    background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%);
+    color: #dbeafe;
+}
+
+.public-footer__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: #fff;
+    text-decoration: none;
+}
+
+.public-footer__brand:hover {
+    color: #fff;
+}
+
+.public-footer__brand-mark {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: .85rem;
+    background: #fbbf24;
+    color: #172554;
+    font-size: 1.2rem;
+}
+
+.public-footer__brand strong,
+.public-footer__brand small {
+    display: block;
+}
+
+.public-footer__brand strong {
+    font-size: 1.2rem;
+    letter-spacing: .03em;
+}
+
+.public-footer__brand small {
+    color: #bfdbfe;
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.public-footer__description {
+    max-width: 28rem;
+    color: #bfdbfe;
+    font-size: .9rem;
+    line-height: 1.7;
+}
+
+.public-footer__title {
+    margin-bottom: 1rem;
+    color: #fff;
+    font-size: .8rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.public-footer__links {
+    display: grid;
+    gap: .55rem;
+}
+
+.public-footer__links a,
+.public-footer__links span,
+.public-footer__contact {
+    color: #bfdbfe;
+    font-size: .88rem;
+    text-decoration: none;
+}
+
+.public-footer__links a:hover,
+.public-footer__contact:hover {
+    color: #fff;
+}
+
+.public-footer__contact {
+    display: block;
+    margin-bottom: .65rem;
+}
+
+.public-footer__contact i {
+    color: #fbbf24;
+}
+
+.public-footer__bottom {
+    border-top: 1px solid rgba(191, 219, 254, .2);
+    color: #93c5fd;
+    font-size: .78rem;
+}
+
 .auth-card {
     overflow: hidden;
     background: rgba(255, 255, 255, 0.96);
