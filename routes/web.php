@@ -81,9 +81,10 @@ Route::middleware(['locale'])->group(function () {
         if (! in_array($locale, ['es', 'en'])) {
             abort(400);
         }
-        session(['locale' => $locale]);
+        session()->put('locale', $locale);
+        app()->setLocale($locale);
 
-        return redirect()->back();
+        return redirect()->route(auth()->check() ? 'home' : 'start');
     })->name('setLang');
 
     // Usuario rol: 'admin'

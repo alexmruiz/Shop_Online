@@ -3,7 +3,7 @@
         <i class="bi bi-currency-exchange text-primary" aria-hidden="true"></i>
     </span>
 
-    <label class="visually-hidden" for="currencyMenu">Seleccionar moneda</label>
+    <label class="visually-hidden" for="currencyMenu">{{ __('header.currency') }}</label>
     <select
         class="form-select border-start-0 rounded-end-pill"
         id="currencyMenu"

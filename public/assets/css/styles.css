@@ -22,6 +22,178 @@ body {
     color: #ecf0f1; /* Texto claro para buen contraste */
 }
 
+.public-header {
+    z-index: 1020;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.public-header .navbar {
+    min-height: 76px;
+    padding: 0.75rem 0;
+    background: linear-gradient(110deg, #fff 0%, #f8fafc 100%);
+    color: #172554;
+    border-bottom: 1px solid #e8edf4;
+}
+
+.public-header__brand-mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 14px;
+    background: #172554;
+    color: #fbbf24;
+    font-size: 1.15rem;
+}
+
+.public-header .navbar-brand {
+    color: #172554;
+}
+
+.public-header .navbar-brand:hover {
+    color: #1d4ed8;
+}
+
+.public-header__brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.public-header__brand-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.public-header__brand-description {
+    margin-top: 0.2rem;
+    color: #64748b;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.public-header .nav-link {
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.65rem;
+    color: #475569;
+    font-size: 0.94rem;
+    font-weight: 600;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.public-header .nav-link:hover,
+.public-header .nav-link[aria-current="page"] {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.public-header .navbar-toggler {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #dbe3ee;
+    border-radius: 0.7rem;
+}
+
+.public-header .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.18);
+}
+
+.public-header__actions .input-group {
+    min-width: 112px;
+}
+
+.public-header__utility-button,
+.public-header__account-button {
+    min-height: 40px;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.7rem;
+    background: #fff;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.public-header__utility-button:hover,
+.public-header__account-button:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.public-header__login-button,
+.public-header__register-button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.7rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.public-header__login-button {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+}
+
+.public-header__login-button:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+    color: #172554;
+}
+
+.public-header__register-button {
+    border: 1px solid #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.public-header__register-button:hover {
+    border-color: #1e40af;
+    background: #1e40af;
+    color: #fff;
+}
+
+.public-header .dropdown-menu {
+    padding: 0.4rem;
+    border: 1px solid #e8edf4;
+    border-radius: 0.85rem;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+.public-header .dropdown-item {
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.55rem;
+}
+
+.public-header .dropdown-item:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+@media (max-width: 991.98px) {
+    .public-header .navbar-collapse {
+        padding-top: 0.75rem;
+    }
+
+    .public-header__actions {
+        padding: 0.5rem 0 0.25rem;
+        border-top: 1px solid #e8edf4;
+    }
+
+    .public-header__actions .input-group {
+        width: 100%;
+        flex-wrap: nowrap;
+    }
+
+    .public-header__guest-actions > .btn {
+        flex: 1;
+    }
+}
+
 h1, h2, h3 {
     font-family: 'Open Sans', sans-serif;
     font-weight: 700; /* Mayor diferenciación con texto normal */
