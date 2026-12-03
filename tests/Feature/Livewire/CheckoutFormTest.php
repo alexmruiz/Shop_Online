@@ -16,6 +16,18 @@ class CheckoutFormTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
+    public function it_shows_the_stripe_demo_alert_when_demo_mode_is_enabled(): void
+    {
+        config()->set('services.stripe.demo_mode', true);
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(CheckoutForm::class)
+            ->assertSee(__('checkout.demo_title'))
+            ->assertSee('4242 4242 4242 4242')
+            ->assertSee('data-bs-dismiss="alert"', false);
+    }
+
+    #[Test]
     public function it_updates_city_options_and_province_when_postal_code_is_found(): void
     {
         $user = User::factory()->create([
