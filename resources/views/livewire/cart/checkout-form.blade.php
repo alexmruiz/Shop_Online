@@ -1,7 +1,6 @@
 <div class="mt-4 mb-4">
     <x-card-public cardTitle="{{ __('checkout.checkout') }}">
         <div>
-            @if (config('services.stripe.demo_mode'))
                 <div class="checkout-demo-alert alert alert-dismissible fade show d-flex gap-3 align-items-start" role="note">
                     <span class="checkout-demo-alert__icon" aria-hidden="true">
                         <i class="bi bi-credit-card-2-front"></i>
@@ -19,7 +18,6 @@
 
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('actions.close') }}"></button>
                 </div>
-            @endif
             <div class="card-body p-4">
                 <form wire:submit.prevent="processPayment">
                     <!-- Dirección de Envío -->
