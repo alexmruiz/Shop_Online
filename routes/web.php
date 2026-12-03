@@ -112,13 +112,13 @@ Route::middleware(['locale'])->group(function () {
         Route::get('/home', ProductCatalog::class)->name('home');
 
         //Cesta de la compra
-        Route::get('/cesta_compra', CartComponent::class)->name('cart');
+        Route::get('/cesta-compra', CartComponent::class)->name('cart');
 
         //Checkout
         Route::get('/checkout', CheckoutForm::class)->name('checkout');
 
         //Confirmed
-        Route::get('/pedido_corfirmado', CartConfirmed::class)->name('confirmed');
+        Route::get('/pedido-corfirmado', CartConfirmed::class)->name('confirmed');
 
         //Descargar factura(Pedido aceptado)
         Route::get('/invoice/download', [CartConfirmed::class, 'generateInvoice'])->name('generate.invoice');
@@ -129,7 +129,7 @@ Route::middleware(['locale'])->group(function () {
         //Descargar facturas(Mis facturas)
         Route::get('/invoice/download/{id}', [MyOrders::class, 'downloadInvoice'])->name('download.invoice');
 
-        Route::get('/productosfavoritos', FavoriteProducts::class)->name('favorites');
+        Route::get('/productos-favoritos', FavoriteProducts::class)->name('favorites');
 
         //Pago cancelado
         Route::get('/checkout-cancel', function (Request $request, CheckoutService $checkoutService) {
