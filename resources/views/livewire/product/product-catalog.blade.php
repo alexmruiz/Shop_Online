@@ -1,8 +1,17 @@
 <div class="mt-4 mb-4">
     <x-card-public cardTitle="{{ __('home.explore_products') }}">
         @auth
-            <div class="alert alert-info" role="alert">
-                <i class="bi bi-clock me-1"></i> {{ __('cart.expiration_notice') }}
+            <div class="alert alert-info alert-dismissible fade show" role="status">
+                <span>
+                    <i class="bi bi-clock me-1" aria-hidden="true"></i>
+                    {{ __('cart.expiration_notice') }}
+                </span>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="{{ __('actions.close') }}"
+                ></button>
             </div>
         @endauth
 
