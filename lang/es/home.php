@@ -2,16 +2,25 @@
 
 return [
     'explore_products' => 'Explora nuestros productos',
+    'search_products' => 'Buscar productos',
     'search_placeholder' => 'Buscar...',
+    'category_filter' => 'Categoría',
     'all_categories' => 'Todas las categorías',
+    'results_per_page' => 'Resultados por página',
+    'clear_filters' => 'Limpiar filtros',
     'shopping_cart' => 'Cesta de la compra',
     'results_15' => '15 resultados',
     'results_21' => '21 resultados',
     'results_30' => '30 resultados',
     'must_register' => 'Para poder comprar es necesario registrarse',
+    'guest_purchase_notice' => 'Inicia sesión o regístrate para añadir productos al carrito.',
+    'price' => 'Precio',
     'no_products' => 'Categoría sin productos',
     'add_to_cart' => 'Añadir al carrito',
     'added_to_cart' => ':product añadido al carrito',
     'out_of_stock' => 'Sin stock',
-    'favorites' => 'Favoritos'
+    'stock_low' => 'Solo quedan :count unidades',
+    'add_to_favorites' => 'Añadir a favoritos',
+    'remove_from_favorites' => 'Quitar de favoritos',
+    'favorites' => 'Favoritos',
 ];

@@ -99,6 +99,12 @@ class ProductCatalog extends Component
         $this->total = $cartData['total'];
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'selectedCategory']);
+        $this->resetPage();
+    }
+
 
     #[Layout('components.layouts.app_public')]
     public function render(ProductRepository $repository, CartService $cartService, CurrencyConverterService $converter, CurrencyFormatService $format)

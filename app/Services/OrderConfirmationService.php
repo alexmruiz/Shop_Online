@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\CartStatus;
 use App\Exceptions\CheckoutService\StockReservationException;
-use App\Jobs\GenerateInvoiceJob;
 use App\Jobs\SendOrderConfirmationJob;
 use App\Models\Cart;
 use App\Models\Product;
@@ -16,16 +15,14 @@ class OrderConfirmationService
     /**
      * Confirma el carrito: marca como confirmado, genera número de orden,
      * reserva y decrementa stock de productos, limpia reservas temporales y
-     * encola jobs para generar factura y enviar confirmación.
+     * encola el job para enviar la confirmación.
      * Ejecuta todo dentro de una transacción para asegurar consistencia.
-     * 
-     * @param Cart $cart
-     * @return void
      */
     public function confirm(Cart $cart): void
     {
         if ($cart->status === CartStatus::CONFIRMED) {
             Log::info("Carrito {$cart->id} ya estaba confirmado, ignorando confirmación duplicada");
+
             return;
         }
 
@@ -56,18 +53,17 @@ class OrderConfirmationService
 
                 $ct->update(['reserved_until' => null]);
             }
-            GenerateInvoiceJob::dispatch($cart)->afterCommit();
             SendOrderConfirmationJob::dispatch($cart)->afterCommit();
         });
     }
 
     /**
      * Genera un número de orden único.
-     * @return string
      */
     private function generateOrderNumber(): string
     {
         $date = now()->format('YmdHis');
-        return $date . '-' . random_int(1000, 9999);
+
+        return $date.'-'.random_int(1000, 9999);
     }
 }

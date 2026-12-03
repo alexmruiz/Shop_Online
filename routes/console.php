@@ -12,3 +12,6 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('app:release-expired-cart-reservations')->everyMinute();
 
 Schedule::command('app:get-currencies')->daily();
+
+Schedule::command('queue:work --stop-when-empty --max-time=20')
+    ->withoutOverlapping();

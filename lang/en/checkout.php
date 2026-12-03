@@ -23,6 +23,9 @@ return [
     'cvv' => 'CVV',
     'cvv_placeholder' => '3 digits',
     'confirm_purchase' => 'Confirm Purchase',
+    'demo_title' => 'Demo mode',
+    'demo_description' => 'This payment uses Stripe test mode. No real charge will be made.',
+    'demo_expiry_cvc' => 'Any future date, CVC and postal code',
 
     // New keys for address state
     'save_as_default_info' => 'This address will be saved as default.',

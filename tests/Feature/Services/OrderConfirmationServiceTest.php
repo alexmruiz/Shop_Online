@@ -4,7 +4,6 @@ namespace Tests\Feature\Services;
 
 use App\Enums\CartStatus;
 use App\Exceptions\CheckoutService\StockReservationException;
-use App\Jobs\GenerateInvoiceJob;
 use App\Jobs\SendOrderConfirmationJob;
 use App\Models\Cart;
 use App\Models\CartItem;
@@ -25,7 +24,7 @@ class OrderConfirmationServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new OrderConfirmationService();
+        $this->service = new OrderConfirmationService;
     }
 
     #[Test]
@@ -70,10 +69,6 @@ class OrderConfirmationServiceTest extends TestCase
         $this->assertNull($cartItem->reserved_until);
 
         // Verificar el despacho de los Jobs tras el commit de la transacción
-        Bus::assertDispatched(GenerateInvoiceJob::class, function ($job) use ($cart) {
-            return $job->cart->id === $cart->id;
-        });
-
         Bus::assertDispatched(SendOrderConfirmationJob::class, function ($job) use ($cart) {
             return $job->cart->id === $cart->id;
         });
@@ -100,7 +95,6 @@ class OrderConfirmationServiceTest extends TestCase
             ->with("Carrito {$cart->id} ya estaba confirmado, ignorando confirmación duplicada");
 
         // Asegurar que no se despacharon Jobs
-        Bus::assertNotDispatched(GenerateInvoiceJob::class);
         Bus::assertNotDispatched(SendOrderConfirmationJob::class);
     }
 
@@ -145,7 +139,6 @@ class OrderConfirmationServiceTest extends TestCase
             $this->assertEquals(1, $product->stock);
 
             // Asegurar que no se despachó ningún Job
-            Bus::assertNotDispatched(GenerateInvoiceJob::class);
             Bus::assertNotDispatched(SendOrderConfirmationJob::class);
         }
     }

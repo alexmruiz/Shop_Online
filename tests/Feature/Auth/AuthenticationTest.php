@@ -54,6 +54,22 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_login_validates_email_format_and_required_password(): void
+    {
+        $component = Volt::test('pages.auth.login')
+            ->set('form.email', 'invalid-email')
+            ->set('form.password', '');
+
+        $component->call('login')
+            ->assertHasErrors([
+                'form.email' => 'email',
+                'form.password' => 'required',
+            ])
+            ->assertNoRedirect();
+
+        $this->assertGuest();
+    }
+
     public function test_navigation_menu_can_be_rendered(): void
     {
         $user = User::factory()->create();

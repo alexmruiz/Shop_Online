@@ -4,12 +4,12 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\Product;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class ProductService
 {
-    protected $apiUrl = 'https://api.escuelajs.co/api/v1/products'; // Fake Store API
+    protected string $apiUrl = 'https://api.escuelajs.co/api/v1/products';
 
     /**
      * Importa productos desde una API externa y los guarda en la base de datos.
@@ -18,9 +18,15 @@ class ProductService
      */
     public function importProducts()
     {
-        $response = Http::get($this->apiUrl);
+        try {
+            $response = Http::connectTimeout(2)->timeout(4)->get($this->apiUrl);
+        } catch (ConnectionException $e) {
+            report($e);
 
-        if (!$response->successful()) {
+            return false;
+        }
+
+        if (! $response->successful()) {
             return false;
         }
 
@@ -47,6 +53,7 @@ class ProductService
                 ]
             );
         }
+
         return true;
     }
 }

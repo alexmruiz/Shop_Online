@@ -3,8 +3,10 @@
 namespace App\Mail;
 
 use App\Models\Cart;
+use App\Services\InvoiceService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -50,6 +52,11 @@ class OrderConfirmedMail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        return [
+            Attachment::fromData(
+                fn (): string => app(InvoiceService::class)->generatePdf($this->cart),
+                'factura_'.$this->cart->order_number.'.pdf',
+            )->withMime('application/pdf'),
+        ];
     }
 }

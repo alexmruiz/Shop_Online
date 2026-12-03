@@ -1,6 +1,23 @@
 <div class="mt-4 mb-4">
     <x-card-public cardTitle="{{ __('checkout.checkout') }}">
         <div>
+                <div class="checkout-demo-alert alert alert-dismissible fade show d-flex gap-3 align-items-start" role="note">
+                    <span class="checkout-demo-alert__icon" aria-hidden="true">
+                        <i class="bi bi-credit-card-2-front"></i>
+                    </span>
+
+                    <div class="pe-3">
+                        <strong class="d-block mb-1">{{ __('checkout.demo_title') }}</strong>
+                        <p class="mb-2">{{ __('checkout.demo_description') }}</p>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <code class="checkout-demo-alert__card user-select-all">4242 4242 4242 4242</code>
+                            <span class="small">{{ __('checkout.demo_expiry_cvc') }}</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('actions.close') }}"></button>
+                </div>
             <div class="card-body p-4">
                 <form wire:submit.prevent="processPayment">
                     <!-- Dirección de Envío -->

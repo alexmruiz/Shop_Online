@@ -21,7 +21,7 @@ use Livewire\Component;
 class CartComponent extends Component
 {
     public array $cartItems = [];
-    public int $total = 0;
+    public string $total = '0.00';
     public string $currencyUser = Currency::EUR->value;
 
     #[Layout('components.layouts.app_public')]
@@ -45,7 +45,7 @@ class CartComponent extends Component
     {
         $cartData = CartFacade::loadCart();
         $this->cartItems = $cartData['items'];
-        $this->total = $cartData['total'];
+        $this->total = (string) $cartData['total'];
     }
 
     /**

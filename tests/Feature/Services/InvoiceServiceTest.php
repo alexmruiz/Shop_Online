@@ -3,6 +3,7 @@
 namespace Tests\Feature\Services;
 
 use App\Enums\CartStatus;
+use App\Mail\OrderConfirmedMail;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
@@ -21,7 +22,7 @@ class InvoiceServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new InvoiceService();
+        $this->service = new InvoiceService;
     }
 
     #[Test]
@@ -72,5 +73,30 @@ class InvoiceServiceTest extends TestCase
 
         // Afirmar que devuelve status HTTP 403 Forbidden
         $response->assertForbidden();
+    }
+
+    #[Test]
+    public function it_attaches_the_invoice_to_the_confirmation_email_from_memory(): void
+    {
+        $user = User::factory()->create();
+        $cart = Cart::factory()->create([
+            'user_id' => $user->id,
+            'status' => CartStatus::CONFIRMED,
+            'order_number' => '12345',
+        ]);
+        $product = Product::factory()->create();
+
+        CartItem::factory()->create([
+            'cart_id' => $cart->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'unit_price' => $product->price,
+        ]);
+
+        $mail = new OrderConfirmedMail($cart);
+        $attachment = $mail->attachments()[0];
+
+        $this->assertSame('factura_12345.pdf', $attachment->as);
+        $this->assertSame('application/pdf', $attachment->mime);
     }
 }

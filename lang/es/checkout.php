@@ -23,6 +23,9 @@ return [
     'cvv' => 'CVV',
     'cvv_placeholder' => '3 dígitos',
     'confirm_purchase' => 'Confirmar Compra',
+    'demo_title' => 'Modo de demostración',
+    'demo_description' => 'Este pago utiliza Stripe en modo de prueba. No se realizará ningún cargo real.',
+    'demo_expiry_cvc' => 'Cualquier fecha futura, CVC y código postal',
 
     'save_as_default_info' => 'Se guardará esta dirección como predeterminada.',
     'address_changed_info' => 'Se han detectado cambios. Se actualizará la dirección al confirmar.',

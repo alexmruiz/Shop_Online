@@ -3,6 +3,7 @@
 namespace App\Livewire\Product;
 
 use App\Enums\Currency;
+use App\Facades\Cart as CartFacade;
 use App\Services\CurrencyConverterService;
 use App\Services\CurrencyFormatService;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,12 @@ class FavoriteProducts extends Component
     public function toggleFavorite(int $productId): void
     {
         Auth::user()->favoriteProducts()->toggle($productId);
+    }
+
+    public function addToCart(int $productId): void
+    {
+        CartFacade::addToCart($productId);
+        $this->dispatch('product-add', id: $productId);
     }
 
     #[Layout('components.layouts.app_public')]
