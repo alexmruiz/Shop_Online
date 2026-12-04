@@ -27,22 +27,29 @@ use Throwable;
 class ProductCatalog extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
 
     // Propiedades de la clase
     public string $search = '';
+
     public int $cant = 15;
+
     public array $cartItems = [];
+
     public int $total = 0;
+
     public ?int $selectedCategory = null;
+
     public int $countItems = 0;
+
     public array $currencies = [];
 
     private ?CartService $cartService = null;
+
     private ?ProductService $productService = null;
 
     public string $currencyUser = Currency::EUR->value;
-
 
     #[Computed()] // Obtiene todas las categorías
     public function categories()
@@ -79,6 +86,7 @@ class ProductCatalog extends Component
 
     /**
      * Obtiene o crea un carrito pendiente para el usuario autenticado.
+     *
      * @return \App\Models\Cart|null
      */
     public function getOrCreatePendingCart()
@@ -88,8 +96,8 @@ class ProductCatalog extends Component
 
     /**
      * Agrega un producto al carrito y actualiza la vista del carrito
-     * @param mixed $productId
-     * @return void
+     *
+     * @param  mixed  $productId
      */
     public function addToCart($productId): void
     {
@@ -110,6 +118,7 @@ class ProductCatalog extends Component
 
     /**
      * Summary of updateCart
+     *
      * @return void
      */
     public function updateCart()
@@ -126,12 +135,11 @@ class ProductCatalog extends Component
         $this->resetPage();
     }
 
-
     #[Layout('components.layouts.app_public')]
     public function render(ProductRepository $repository, CartService $cartService, CurrencyConverterService $converter, CurrencyFormatService $format)
     {
         try {
-            if (!$this->cartService) {
+            if (! $this->cartService) {
                 $this->cartService = $cartService;
             }
 
@@ -169,7 +177,7 @@ class ProductCatalog extends Component
             return view('livewire.product.product-catalog', [
                 'products' => $products,
                 'categories' => $repository->getAllCategories(),
-                'favoriteIds' => $favoriteIds
+                'favoriteIds' => $favoriteIds,
             ]);
         } catch (Throwable $exception) {
             Log::error('Error al renderizar el catálogo de productos.', [
@@ -192,6 +200,7 @@ class ProductCatalog extends Component
 
             if (! $user) {
                 $this->redirectRoute('login', navigate: true);
+
                 return;
             }
 
