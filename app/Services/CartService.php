@@ -78,30 +78,37 @@ class CartService
      * @param integer $itemId
      * @param CartStockActions $mode
      */
-    public function updateStockProduct(int $itemId, CartStockActions $mode): void
+    public function updateStockProduct(int $itemId, CartStockActions $mode): bool
     {
         $cart = $this->getOrCreatePendingCart();
 
         if (empty($cart)) {
-            return;
+            return false;
         }
 
-        DB::transaction(function () use ($itemId, $mode, $cart) {
+        return DB::transaction(function () use ($itemId, $mode, $cart) {
             $cartItem = $cart->cartItems()->where('id', $itemId)->lockForUpdate()->first();
 
             if (empty($cartItem)) {
-                return;
+                return false;
             }
 
             $product = Product::where('id', $cartItem->product_id)->lockForUpdate()->first();
 
             $available = $product->stock - $product->reserved_stock;
 
-            if (CartStockActions::INCREMENT === $mode && $available >= 1) {
+            if (CartStockActions::INCREMENT === $mode) {
+                if ($available < 1) {
+                    return false;
+                }
+
                 $cartItem->increment('quantity');
                 $cartItem->update(['reserved_until' => now()->addMinutes(30)]);
                 $product->increment('reserved_stock');
-            } elseif (CartStockActions::DECREMENT === $mode) {
+                return true;
+            }
+
+            if (CartStockActions::DECREMENT === $mode) {
                 if ($cartItem->quantity > 1) {
                     $cartItem->decrement('quantity');
                     $cartItem->update(['reserved_until' => now()->addMinutes(30)]);
@@ -114,6 +121,8 @@ class CartService
                 $product->decrement('reserved_stock', $reservedStock);
                 $cartItem->delete();
             }
+
+            return true;
         });
     }
 

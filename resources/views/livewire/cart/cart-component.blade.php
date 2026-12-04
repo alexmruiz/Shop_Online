@@ -8,6 +8,9 @@
 
             <div class="p-2 p-sm-4">
                 <h2 class="text-lg font-bold mb-4">{{ __('cart.added_products') }}</h2>
+                @error('stock')
+                <div class="alert alert-warning" role="alert">{{ $message }}</div>
+                @enderror
                 @if(empty($cartItems))
                 <div class="alert alert-info" role="alert">
                     {{ __('cart.empty_cart') }}
