@@ -6,8 +6,11 @@
             </a>
             </x-slot>
 
-            <div class="p-4">
+            <div class="p-2 p-sm-4">
                 <h2 class="text-lg font-bold mb-4">{{ __('cart.added_products') }}</h2>
+                @error('stock')
+                <div class="alert alert-warning" role="alert">{{ $message }}</div>
+                @enderror
                 @if(empty($cartItems))
                 <div class="alert alert-info" role="alert">
                     {{ __('cart.empty_cart') }}
@@ -15,13 +18,15 @@
                 @else
                 <ul class="list-group mb-4">
                     @foreach ($cartItemsFormat as $item)
-                    <li class="list-group-item d-flex align-items-center" wire:key="cart-item-{{ $item['id'] }}">
+                    <li class="list-group-item d-flex flex-wrap align-items-center gap-2 gap-sm-3" wire:key="cart-item-{{ $item['id'] }}">
                         @php
                         $product = \App\Models\Product::find($item['product_id']);
                         @endphp
 
                         @if($product)
-                        <x-image-product :product="$product" class="img-thumbnail me-3" />
+                        <div class="ratio ratio-1x1 flex-shrink-0" style="width: 5rem;">
+                            <x-image-product :product="$product" class="img-thumbnail w-100 h-100 object-fit-cover" />
+                        </div>
                         @endif
 
                         <div class="flex-grow-1">
@@ -38,24 +43,26 @@
                             @endif
                         </div>
 
-                        <div class="d-flex align-items-center">
-                            <button wire:click="decreaseQuantity('{{ $item['id'] }}')" class="btn btn-sm btn-outline-secondary me-2">-</button>
+                        <div class="d-flex align-items-center gap-2">
+                            <button wire:click="decreaseQuantity('{{ $item['id'] }}')" class="btn btn-sm btn-outline-secondary">-</button>
                             <span>{{ $item['quantity'] }}</span>
-                            <button wire:click="increaseQuantity('{{ $item['id'] }}')" class="btn btn-sm btn-outline-secondary ms-2">+</button>
+                            <button wire:click="increaseQuantity('{{ $item['id'] }}')" class="btn btn-sm btn-outline-secondary">+</button>
                         </div>
 
-                        <button wire:click="removeFromCart('{{ $item['id'] }}')" class="btn btn-sm btn-outline-danger ms-3">
+                        <button wire:click="removeFromCart('{{ $item['id'] }}')" class="btn btn-sm btn-outline-danger">
                             <i class="bi bi-trash"></i> {{ __('cart.remove') }}
                         </button>
                     </li>
                     @endforeach
                 </ul>
 
-                <div class="d-flex justify-content-between align-items-center">
-                    <h3 class="text-lg font-bold">{{ __('cart.total') }}: {{ $totalFormat }}</h3>
-                    <a href="{{ route('checkout') }}" wire:navigate class="btn btn-primary">
-                        <i class="bi bi-credit-card"></i> {{ __('cart.checkout') }}
-                    </a>
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-3">
+                    <h3 class="text-lg font-bold mb-0">{{ __('cart.total') }}: {{ $totalFormat }}</h3>
+                    <div class="d-grid d-sm-block">
+                        <a href="{{ route('checkout') }}" wire:navigate class="btn btn-primary">
+                            <i class="bi bi-credit-card"></i> {{ __('cart.checkout') }}
+                        </a>
+                    </div>
                 </div>
                 @endif
             </div>

@@ -55,7 +55,12 @@ class CartComponent extends Component
      */
     public function increaseQuantity($itemId)
     {
-        CartFacade::updateStockProduct($itemId, CartStockActions::INCREMENT);
+        $this->resetErrorBag('stock');
+
+        if (!CartFacade::updateStockProduct($itemId, CartStockActions::INCREMENT)) {
+            $this->addError('stock', __('cart.no_stock_available'));
+        }
+
         $this->loadCart();
     }
 

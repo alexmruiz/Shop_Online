@@ -41,4 +41,34 @@ class CartComponentTest extends TestCase
             ->test(CartComponent::class)
             ->assertSet('total', '19.99');
     }
+
+    #[Test]
+    public function it_shows_a_stock_alert_when_increasing_quantity_without_available_stock(): void
+    {
+        $user = User::factory()->create();
+        $cart = Cart::factory()->create([
+            'user_id' => $user->id,
+            'status' => CartStatus::PENDING,
+        ]);
+        $product = Product::factory()->create([
+            'stock' => 1,
+            'reserved_stock' => 1,
+        ]);
+        $cartItem = CartItem::factory()->create([
+            'cart_id' => $cart->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(CartComponent::class)
+            ->call('increaseQuantity', $cartItem->id)
+            ->assertHasErrors(['stock'])
+            ->assertSee(__('cart.no_stock_available'));
+
+        $this->assertDatabaseHas('cart_items', [
+            'id' => $cartItem->id,
+            'quantity' => 1,
+        ]);
+    }
 }
