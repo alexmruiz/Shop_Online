@@ -14,12 +14,14 @@ use App\Services\CurrencyFormatService;
 use App\Services\ProductService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Throwable;
 
 #[Title('Home')]
 class ProductCatalog extends Component
@@ -52,18 +54,27 @@ class ProductCatalog extends Component
 
     public function mount(ProductService $productService, CartService $cartService)
     {
-        $this->productService = $productService;
-        $this->cartService = $cartService;
+        try {
+            $this->productService = $productService;
+            $this->cartService = $cartService;
 
-        $this->dispatch('update-breadcrumbs', [
-            ['name' => 'Home', 'url' => null],
-        ]);
+            $this->dispatch('update-breadcrumbs', [
+                ['name' => 'Home', 'url' => null],
+            ]);
 
-        if (Product::count() === 0) {
-            $this->productService->importProducts();
+            if (Product::count() === 0 && ! $this->productService->importProducts()) {
+                Log::warning('No se pudieron importar productos al inicializar el catálogo.');
+            }
+
+            $this->currencyUser = Auth::user()?->currency->value ?? Currency::EUR->value;
+        } catch (Throwable $exception) {
+            Log::error('Error al inicializar el catálogo de productos.', [
+                'user_id' => Auth::id(),
+                'exception' => $exception,
+            ]);
+
+            throw $exception;
         }
-
-        $this->currencyUser = Auth::user()?->currency->value ?? Currency::EUR->value;
     }
 
     /**
@@ -82,9 +93,19 @@ class ProductCatalog extends Component
      */
     public function addToCart($productId): void
     {
-        CartFacade::addToCart($productId); // Utiliza la fachada para agregar al carrito
-        $this->updateCart(); // Actualizar la vista del carrito
-        $this->dispatch('product-add', id: $productId);
+        try {
+            CartFacade::addToCart($productId); // Utiliza la fachada para agregar al carrito
+            $this->updateCart(); // Actualizar la vista del carrito
+            $this->dispatch('product-add', id: $productId);
+        } catch (Throwable $exception) {
+            Log::error('Error al agregar un producto al carrito desde el catálogo.', [
+                'user_id' => Auth::id(),
+                'product_id' => $productId,
+                'exception' => $exception,
+            ]);
+
+            throw $exception;
+        }
     }
 
     /**
@@ -109,67 +130,98 @@ class ProductCatalog extends Component
     #[Layout('components.layouts.app_public')]
     public function render(ProductRepository $repository, CartService $cartService, CurrencyConverterService $converter, CurrencyFormatService $format)
     {
-        if (!$this->cartService) {
-            $this->cartService = $cartService;
-        }
-
-        $products = $repository->searchAndFilter(
-            $this->search,
-            $this->selectedCategory,
-            $this->cant
-        );
-
-        $currency = Currency::from($this->currencyUser);
-
-        $products->getCollection()->transform(
-            function (Product $product) use ($currency, $converter, $format): Product {
-                $product->available_stock = $product->stock - $product->reserved_stock;
-
-                $amount = $currency === Currency::EUR
-                    ? (string) $product->price
-                    : $converter->convertFromEur($currency, (string) $product->price);
-
-                $product->formatPrice = $format->formatMoney($currency, $amount);
-
-                return $product;
+        try {
+            if (!$this->cartService) {
+                $this->cartService = $cartService;
             }
-        );
-        
-        $favoriteIds = Auth::check() ? Auth::user()->favoriteProducts()->pluck('products.id')->all() : [];
 
-        $cart = Auth::user() ? $this->cartService->getOrCreatePendingCart() : null;
+            $products = $repository->searchAndFilter(
+                $this->search,
+                $this->selectedCategory,
+                $this->cant
+            );
 
-        if ($cart) {
-            $this->countItems = $cart->cartItems()->count();
-            $this->total = $cart->cartItems()->sum('quantity');
+            $currency = Currency::from($this->currencyUser);
+
+            $products->getCollection()->transform(
+                function (Product $product) use ($currency, $converter, $format): Product {
+                    $product->available_stock = $product->stock - $product->reserved_stock;
+
+                    $amount = $currency === Currency::EUR
+                        ? (string) $product->price
+                        : $converter->convertFromEur($currency, (string) $product->price);
+
+                    $product->formatPrice = $format->formatMoney($currency, $amount);
+
+                    return $product;
+                }
+            );
+
+            $favoriteIds = Auth::check() ? Auth::user()->favoriteProducts()->pluck('products.id')->all() : [];
+
+            $cart = Auth::user() ? $this->cartService->getOrCreatePendingCart() : null;
+
+            if ($cart) {
+                $this->countItems = $cart->cartItems()->count();
+                $this->total = $cart->cartItems()->sum('quantity');
+            }
+
+            return view('livewire.product.product-catalog', [
+                'products' => $products,
+                'categories' => $repository->getAllCategories(),
+                'favoriteIds' => $favoriteIds
+            ]);
+        } catch (Throwable $exception) {
+            Log::error('Error al renderizar el catálogo de productos.', [
+                'user_id' => Auth::id(),
+                'category_id' => $this->selectedCategory,
+                'page' => $this->getPage(),
+                'currency' => $this->currencyUser,
+                'exception' => $exception,
+            ]);
+
+            throw $exception;
         }
-
-        return view('livewire.product.product-catalog', [
-            'products' => $products,
-            'categories' => $repository->getAllCategories(),
-            'favoriteIds' => $favoriteIds
-        ]);
     }
 
     public function toggleFavorite(int $productId): void
     {
-        /** @var User|null $user */
-        $user = Auth::user();
+        try {
+            /** @var User|null $user */
+            $user = Auth::user();
 
-        if (! $user) {
-            $this->redirectRoute('login', navigate: true);
-            return;
+            if (! $user) {
+                $this->redirectRoute('login', navigate: true);
+                return;
+            }
+
+            // findOrFail respeta tu ActiveProductScope: no se pueden marcar productos inactivos o inexistentes
+            $product = Product::findOrFail($productId);
+
+            $user->favoriteProducts()->toggle($product->id);
+        } catch (Throwable $exception) {
+            Log::error('Error al actualizar un favorito desde el catálogo.', [
+                'user_id' => Auth::id(),
+                'product_id' => $productId,
+                'exception' => $exception,
+            ]);
+
+            throw $exception;
         }
-
-        // findOrFail respeta tu ActiveProductScope: no se pueden marcar productos inactivos o inexistentes
-        $product = Product::findOrFail($productId);
-
-        $user->favoriteProducts()->toggle($product->id);
     }
 
     #[On('currencyuser-updated')]
     public function listenCurrencyUser(string $currency)
     {
-        $this->currencyUser = Currency::from($currency)->value;
+        try {
+            $this->currencyUser = Currency::from($currency)->value;
+        } catch (Throwable $exception) {
+            Log::error('Error al actualizar la moneda del catálogo.', [
+                'user_id' => Auth::id(),
+                'exception' => $exception,
+            ]);
+
+            throw $exception;
+        }
     }
 }
