@@ -21,9 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->validateCsrfTokens(except: [
             'stripe/*',
-            'internal/schedule',
-            'internal/schedule/shop',
-            'internal/schedule/currencies',
+            'internal/schedule/call',
         ]);
     })
 
